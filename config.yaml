@@ -48,7 +48,8 @@ video:
   min_minutes: 7             #   (mid-video retention >= 45% -> +1 min, < 30% -> -1 min) but never outside
   max_minutes: 12            #   [min_minutes, max_minutes]. Watch hours = views x minutes watched, so length is earned.
   captions: true
-  b_roll: "auto"             # auto = Pexels if PEXELS_API_KEY set, else generated slides
+  b_roll: "off"             # auto = Pexels if PEXELS_API_KEY set, else generated slides
+  visual_style: "cartoon"
   music: true                # music bed from assets/music/*.mp3 (YouTube Audio Library: Ambient/Cinematic, Calm, no attribution);
   music_level: 0.10          #   silently skipped when the folder is empty. Ducks ~12 dB under speech (sidechain).
   sfx: true                  # synthesised sound design: whoosh on section change, tick when a number lands, riser into reveals
