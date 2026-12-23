@@ -7,15 +7,15 @@
 # ---------------------------------------------------------------
 
 channel:
-  name: "Money Mechanics"           # change to your channel name
-  id: "UCTfIJ4MK2kj57qheFd0Y9vg"    # YouTube channel ID (Studio -> Settings -> Channel -> Advanced); used for the ?sub_confirmation=1 link
-  tagline: "How money actually works, explained in plain English."
-  niche: "personal finance and investing explainers for a global English-speaking audience"
-  audience: "adults 22-45 who want to understand money without jargon"
+  name: "How Is It Built?"           # change to your channel name
+  id: "UCurWW1NpaGQqKu83y2iObrQ"    # YouTube channel ID (Studio -> Settings -> Channel -> Advanced); used for the ?sub_confirmation=1 link
+  tagline: "How the world's biggest engineering is built, explained in simple steps."
+  niche: "engineering and construction explainers: how bridges, tunnels, dams, skyscrapers and famous monuments were built, for a global English-speaking audience"
+  audience: "curious viewers who love how things are built, explained simply"
   language: "en-US"
   # Consistent sign-off builds brand recall (and counts as editorial identity).
-  signoff: "If this saved you a mistake, subscribe - one new money mechanic every week."
-  disclaimer: "This video is for education only and is not financial advice."
+  signoff: "Follow How Is It Built for more engineering secrets."
+  disclaimer: "This video is for education only."
 
 voice:
   provider: "auto"           # auto walks `order`; or force one of fish | elevenlabs | edge (edge always remains the safety net)
@@ -62,90 +62,56 @@ topics:
   playlists: true            # add every long video to a playlist per category (created on first use)
   # --- v4: demand-validated topics (YouTube autocomplete, free) run BEFORE the evergreen bank ---
   demand: true
-  demand_seeds:              # autocomplete is queried for each; real questions people type become titles
-    # v6 outlier patterns: beginner MAPS ("every type of X explained", "A vs B vs C") out-perform narrow mechanics 50-100x
-    - "every type of investment explained"
-    - "every type of debt explained"
-    - "types of retirement accounts explained"
-    - "index funds vs mutual funds vs etf"
-    - "roth ira vs traditional ira vs 401k"
-    - "personal finance basics for beginners"
-    - "financial literacy explained"
-    - "how to start investing step by step"
-    - "how much to invest per month to retire"
-    - "how much house can i afford"
-    - "how much should i save"
-    - "how much do i need to retire"
-    - "is it worth it to"
-    - "why is rent so expensive"
-    - "why is everything so expensive"
-    - "how does venmo make money"
-    - "how do banks make money"
-    - "how does credit score work"
-    - "roth ira vs 401k"
-    - "pay off debt or invest"
-    - "how much car can i afford"
-    - "how much is a mortgage on"
-    - "what happens if you"
-    - "how do rich people"
-    - "why are groceries so expensive"
-    - "how does inflation"
-    - "how much does it cost to"
-    - "should i buy a house in 2026"
-    - "how to calculate"
+  demand_seeds:
+    - "how is a bridge built"
+    - "how was the taj mahal built"
+    - "how do they build a tunnel under the sea"
+    - "how is a dam built"
+    - "how are skyscrapers built"
+    - "how was the eiffel tower built"
+    - "how do they build a pillar in the sea"
+    - "how was the great wall of china built"
+    - "how are tunnels built under mountains"
+    - "how was the burj khalifa built"
+
   # --- v6: MAPS (beginner taxonomies — the outlier pattern), STORIES (broad, discovery), MECHANICS (narrow, deep) ---
   map_share: 0.4             # share of long videos that are maps; stories take story_share of the NON-map rest; mechanics the remainder (≈ 40/36/24)
   map_formats:
-    - "map: 'Every type of X explained' — 6-8 items in a sensible order, each with the ONE number that matters (cost, return, risk, limit), ending with which one a beginner should start with"
-    - "map: 'A vs B vs C vs D' — the same 4 criteria applied to each option (cost, risk, liquidity, tax), then a one-line decision rule per life situation"
-    - "map: 'The N steps from X to Y' — a path in order, each step with its trigger number ('when you have 3 months of expenses saved, move to step 4')"
-  map_topics:                # seed maps; the demand engine and outlier scout add more
-    - "Every type of investment explained for beginners"
-    - "Every type of retirement account explained (401k, IRA, Roth, HSA, pension)"
-    - "Every type of debt explained, ranked by how dangerous it is"
-    - "Index funds vs mutual funds vs ETFs vs hedge funds explained"
-    - "Every type of bank account explained and which one your money should be in"
-    - "Every type of insurance explained and which ones you actually need"
-    - "The 7 steps from saving to investing, in order"
-    - "How much you need to invest every month to retire in 10, 15 and 20 years"
+    - "map: 'Every type of X explained' — 6-8 items in a sensible order, each step in order, with the one fact that matters most"
+    - "map: 'A vs B vs C vs D' — the same criteria applied to each option, then a one-line verdict"
+    - "map: 'The N steps from X to Y' — a path in order, each step explained simply"
+  map_topics:
+    - "How a bridge pillar is built in the middle of the sea"
+    - "How the Taj Mahal was built without cranes or machines"
+    - "How a tunnel is built under the sea"
+    - "How a dam holds back a whole river"
+    - "How skyscraper foundations are built"
+    - "How the Eiffel Tower was built"
+    - "How a lighthouse is built on a rock in the ocean"
+    - "How the Burj Khalifa was built"
+
   story_share: 0.6
   story_formats:
-    - "price story: why X costs what it costs — follow one dollar through the supply chain, with the numbers from the sources"
-    - "business story: how X actually makes its money — revenue lines, margins, who really pays; one calculation the viewer can repeat"
-    - "collapse story: how X went broke — the timeline, the decision that did it, and the household-finance lesson with numbers"
-    - "then-and-now story: what X cost in a past decade vs today, adjusted for inflation and wages; what changed and why"
-    - "news-hook explainer: this week's event in the first sentence, then the timeless mechanism underneath with a worked example"
-    - "name-hook explainer: a famous investor/author's DOCUMENTED rule or claim (from a book, interview, letter, famous bet — cited from the sources), then the math checked against it with a worked example; the name is the subject of the analysis, never the speaker of our claims"
-  name_hook_seeds:           # autocomplete seeds for name-hook topics (documented public figures with famous money rules)
-    - "warren buffett rule"
-    - "dave ramsey baby steps"
-    - "ramit sethi"
-    - "morgan housel psychology of money"
-    - "robert kiyosaki rich dad"
-    - "charlie munger advice"
-  outlier_queries:           # v6 weekly outlier scout (YouTube search, last 90 days, 4-20 min videos; ratio = views / subscribers)
-    - "investing explained for beginners"
-    - "every type of investment explained"
-    - "personal finance basics"
-    - "how much to retire"
-    - "index funds vs etf"
-    - "roth ira explained"
-    - "credit score explained"
-    - "how mortgages work"
-    - "pay off debt fast"
-    - "financial literacy"
-    - "how to start investing"
-    - "money mistakes"
-  trend_queries:             # Google News searches (last 7 days, US edition)
-    - "mortgage rates"
-    - "Fed interest rate decision"
-    - "inflation report CPI"
-    - "401k OR IRA OR Roth"
-    - "student loans"
-    - "credit card debt"
-    - "tax refund OR IRS"
-    - "housing market"
-    - "stock market"
+    - "build story: how X was built step by step, from empty ground to finished structure, with the hardest step explained"
+    - "then-and-now story: how X was built in its time vs how it would be built today"
+    - "collapse story: how X failed or fell, the timeline, and the engineering lesson"
+    - "price story: what X cost to build and where the money and material went"
+
+  name_hook_seeds: []
+
+  outlier_queries:
+    - "how is it built"
+    - "how bridges are built"
+    - "engineering explained"
+    - "how was it built documentary"
+    - "mega structures construction"
+
+  trend_queries:
+    - "bridge construction"
+    - "tunnel construction"
+    - "dam construction"
+    - "skyscraper construction"
+    - "engineering marvel"
 
 shorts:
   count: 4                   # 4 per run x 2 runs = 8 Shorts/week (Shorts are this channel's discovery surface)
