@@ -16,7 +16,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import assets_remote, motion, visuals
+from . import assets_remote, cartoon, motion, visuals
 from .config import ROOT, hex_to_rgb
 from .storyboard import _key_phrase, storyboard
 from .tts import (_ensure_words, _eleven_available, concat_audio, ffprobe_duration, provider_for, spoken_text, synthesize,
@@ -257,6 +257,11 @@ def _beat_clip(cfg: dict, beat: dict, idx: int, w: int, h: int, fps: int, workdi
         return {"type": "callout", "text": (text or beat["text"])[:90]}
 
     try:
+        if vtype == "cartoon" or cfg["video"].get("visual_style") == "cartoon":
+            spec = vis if vtype == "cartoon" else cartoon.spec_for_beat(beat, heading)
+            fd, n = cartoon.cartoon_scene(cfg, spec, w, h, fdir, variant=idx, dur=dur)
+            _clip_from_frames(fd, n, dur, w, h, fps, None, out, fade=fade, drift=False)
+            return out
         if vtype == "chart" and not chart:
             vtype, vis = "callout", _callout()
         if vtype == "chart" and chart:
