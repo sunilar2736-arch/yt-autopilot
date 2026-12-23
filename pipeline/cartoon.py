@@ -191,14 +191,20 @@ def _stamp(img, c, cx, cy, text, k, color=(220, 60, 60)):
     """Rubber-stamp badge that slams in late in the beat (k > 0.6)."""
     if k < 0.6:
         return
-    s = max(0.05, _pop((k - 0.6) / 0.4))
+    s = _pop((k - 0.6) / 0.4)
+    if s < 0.20:            # too small to draw safely; skip until it pops in
+        return
     size = max(8, int(56 * c.u * s))
     probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
     tw = probe.textlength(text, font=_font(size))
-    layer = Image.new("RGBA", (int(tw + 72 * c.u * s), int(128 * c.u * s)), (0, 0, 0, 0))
+    layer = Image.new("RGBA", (max(32, int(tw + 72 * c.u * s)),
+                               max(32, int(128 * c.u * s))), (0, 0, 0, 0))
     ld = ImageDraw.Draw(layer)
     ld.rounded_rectangle([6, 6, layer.width - 6, layer.height - 6],
-                         radius=24 * c.u * s, outline=color + (235,),
+                         radius=max(0, min(24 * c.u * s,
+                                           (layer.height - 12) / 2,
+                                           (layer.width - 12) / 2)),
+                         outline=color + (235,),
                          width=max(3, int(9 * c.u * s)))
     ld.text((layer.width / 2, layer.height / 2), text, font=_font(size),
             fill=color + (235,), anchor="mm")
@@ -611,15 +617,19 @@ def scene_taj(img, d, c, t, k, spec):
                     fill=(250, 246, 238), outline=(195, 182, 165),
                     width=max(2, int(5 * c.u)))
         aw, ah = body_w * 0.24, body_h * 0.72                        # great arch
-        d.pieslice([cx - aw / 2, body_y - ah, cx + aw / 2, body_y - ah + aw],
-                   start=180, end=360, fill=(120, 105, 95))
-        d.rectangle([cx - aw / 2, body_y - ah + aw / 2, cx + aw / 2, body_y],
-                    fill=(120, 105, 95))
+        if ah > aw / 2 + 4:      # else arch rect would invert (y1 < y0)
+            d.pieslice([cx - aw / 2, body_y - ah, cx + aw / 2, body_y - ah + aw],
+                       start=180, end=360, fill=(120, 105, 95))
+            d.rectangle([cx - aw / 2, body_y - ah + aw / 2, cx + aw / 2, body_y],
+                        fill=(120, 105, 95))
         for dx in (-0.36, 0.36):                                     # side arches
             ax = cx + dx * body_w
-            d.rounded_rectangle([ax - body_w * 0.07, body_y - body_h * 0.52,
-                                 ax + body_w * 0.07, body_y],
-                                radius=body_w * 0.07, fill=(205, 195, 180))
+            arch_h = body_h * 0.52
+            if arch_h > 8:
+                d.rounded_rectangle([ax - body_w * 0.07, body_y - arch_h,
+                                     ax + body_w * 0.07, body_y],
+                                    radius=min(body_w * 0.07, arch_h / 2),
+                                    fill=(205, 195, 180))
     dome_k = _pop(k, delay=0.35)
     if dome_k > 0.05:
         dr = body_w * 0.30 * dome_k
@@ -796,7 +806,19 @@ def render_frame(spec: dict, w: int, h: int, t: float, dur: float = 4.0,
     d = ImageDraw.Draw(img)
     k = max(0.0, min(1.0, t / dur)) if dur > 0 else 1.0
     # variant shifts animation phase so consecutive beats never look identical
-    _SCENE_FNS[scene](img, d, c, t + variant * 0.37, k, spec)
+    try:
+        _SCENE_FNS[scene](img, d, c, t + variant * 0.37, k, spec)
+    except Exception:
+        # Never crash the pipeline (a crash makes render.py fall back to old
+        # text slides): redraw a simple cartoon frame instead.
+        img = Image.new("RGB", (w, h), (135, 205, 245))
+        d = ImageDraw.Draw(img)
+        _sky(d, c, t)
+        _ground(d, c, c.y(0.76 if c.portrait else 0.78))
+        draw_map_blob(d, c, c.x(0.30), c.y(0.42), c.w * 0.16, c.h * 0.12,
+                      t, color=(105, 205, 115), mood="happy", label="WOW")
+        draw_person(d, c, c.x(0.72), c.safe_y, s=0.9 if c.portrait else 0.75,
+                    t=t, pose="point")
     hook_banner(d, c, spec.get("text") or spec.get("hook") or "")
     if caption:
         caption_bar(d, c, caption)
