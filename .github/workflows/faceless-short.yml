@@ -1,0 +1,99 @@
+name: Faceless cartoon short (test render)
+
+# Manual only. Renders an MP4 and uploads it as a workflow artifact.
+# It NEVER uploads to YouTube. Download the artifact, watch it, then decide.
+on:
+  workflow_dispatch:
+    inputs:
+      style:
+        description: "Cartoon style"
+        type: choice
+        options: [blob-park, kawaii-skit, marker-sketch]
+        default: blob-park
+      topic:
+        description: "Story idea (optional, Gemini writes an original story)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FACELESS_HOME: ${{ github.workspace }}/.faceless-home
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack faceless package
+        run: unzip -o faceless-github.zip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg + Chrome
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          which google-chrome || (wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -O /tmp/chrome.deb && sudo apt-get install -y -qq /tmp/chrome.deb)
+          google-chrome --version; ffmpeg -version | head -1; node -v
+
+      # Kokoro voice (~340 MB) + Whisper small.en (~0.5 GB) + python venv.
+      # Cached so later runs skip the big downloads.
+      - name: Cache voice/whisper models + venv
+        uses: actions/cache@v4
+        with:
+          path: |
+            .faceless-home
+            ~/.cache/huggingface
+          key: faceless-models-v1-${{ runner.os }}
+
+      - name: Setup faceless engine (models download once, then cached)
+        run: bash faceless/scripts/setup.sh
+
+      - name: Create project + write original story (Gemini)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STYLE: ${{ inputs.style }}
+          TOPIC: ${{ inputs.topic }}
+        run: |
+          bash faceless/scripts/new_video.sh "$STYLE" short --dir "$GITHUB_WORKSPACE/work"
+          python3 tools/generate_script.py "$STYLE" "$TOPIC" "$GITHUB_WORKSPACE/work/short"
+          cat "$GITHUB_WORKSPACE/work/short/script.json"
+
+      - name: Voices + word timing
+        run: |
+          cd "$GITHUB_WORKSPACE/work/short"
+          "$GITHUB_WORKSPACE/faceless/scripts/py" "$GITHUB_WORKSPACE/faceless/scripts/voice.py" .
+          "$GITHUB_WORKSPACE/faceless/scripts/py" "$GITHUB_WORKSPACE/faceless/scripts/words.py" .
+
+      - name: Check + cues + music mix
+        run: |
+          cd "$GITHUB_WORKSPACE/work/short"
+          node tools/capture.mjs check
+          node tools/capture.mjs cues
+          "$GITHUB_WORKSPACE/faceless/scripts/py" tools/mix.py .
+
+      - name: Render MP4
+        run: |
+          cd "$GITHUB_WORKSPACE/work/short"
+          node tools/capture.mjs video renders/faceless-short.mp4
+          ls -lh renders/ meta.json
+
+      - name: Upload MP4 artifact (NOT YouTube)
+        uses: actions/upload-artifact@v4
+        with:
+          name: faceless-short-${{ inputs.style }}
+          path: |
+            work/short/renders/faceless-short.mp4
+            work/short/meta.json
+            work/short/script.json
+          retention-days: 7
