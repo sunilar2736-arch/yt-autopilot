@@ -40,9 +40,19 @@ on:
         description: Animation visual style
         type: choice
         default: zach-3d-films
-        options: [zach-3d-films, low-poly, kurzgesagt, vox, map-route, breakdown, graph, ps2, sims, roblox, anthropic, dan-koe, stick-figure, minecraft, minimalistic-graphics, stickman, whiteboard, stock]
+        options: [zach-3d-films, low-poly, kurzgesagt, vox, map-route, breakdown, graph, ps2, sims, roblox, anthropic, dan-koe, stick-figure, minecraft, minimalistic-graphics, stickman, whiteboard, stock, diagram, motion]
       qwen_tts:
         description: Qwen3-TTS English voice (GPU/model chahiye, Hindi nahi; default off)
+        type: choice
+        default: "false"
+        options: ["false", "true"]
+      manim:
+        description: "Asli Manim diagram (LaTeX deps heavy, MANIM_CMD secret chahiye; default off, PIL diagram chalega)"
+        type: choice
+        default: "false"
+        options: ["false", "true"]
+      voicebox:
+        description: "Voicebox voice clone/design (local app, sirf apni/consented voice; default off)"
         type: choice
         default: "false"
         options: ["false", "true"]
@@ -55,6 +65,11 @@ on:
         description: "Reference video notes (camera/style/colors, free text; khali = koi nahi)"
         type: string
         default: ""
+      shot_style:
+        description: "Camera shot recipes (auto=beat hisaab, cinematic=slow bade moves, fast=beat cuts)"
+        type: choice
+        default: auto
+        options: [auto, cinematic, fast]
       letterbox:
         description: Cinematic letterbox bars
         type: choice
@@ -78,7 +93,7 @@ jobs:
       - name: Unzip skill package
         run: unzip -o masterskill-github.zip
       - name: Blender 3D scene (default ON, fail ho to fallback chalega)
-        if: inputs.style != '2d' && inputs.style != 'realistic' && inputs.visual_style != 'stickman' && inputs.visual_style != 'whiteboard' && inputs.visual_style != 'stock'
+        if: inputs.style != '2d' && inputs.style != 'realistic' && inputs.visual_style != 'stickman' && inputs.visual_style != 'whiteboard' && inputs.visual_style != 'stock' && inputs.visual_style != 'diagram' && inputs.visual_style != 'motion'
         continue-on-error: true
         run: |
           sudo apt-get install -y blender xvfb libegl1 libgl1 libgl1-mesa-dri
@@ -93,11 +108,15 @@ jobs:
             --python master/blender_scene.py -- \
             --outdir "$PWD/blender_frames" --width "$WIDTH" --height "$HEIGHT" \
             --fps 24 --seconds 12 --samples 16 \
-            --topic "${{ inputs.topic }}" --characters "${{ inputs.characters }}"
+            --topic "${{ inputs.topic }}" --characters "${{ inputs.characters }}" --shot-style "${{ inputs.shot_style }}"
           echo "Blender frames: $(ls blender_frames/*.png 2>/dev/null | wc -l)"
       - name: Master render (story+visual+VFX+captions+voice+join+thumbnail)
         env:
           QWEN_TTS: ${{ inputs.qwen_tts }}
+          VOICEBOX: ${{ inputs.voicebox }}
+          MANIM: ${{ inputs.manim }}
+          MANIM_CMD: ${{ secrets.MANIM_CMD }}
+          VOICEBOX_CMD: ${{ secrets.VOICEBOX_CMD }}
           REFERENCE_NOTES: ${{ inputs.reference_notes }}
           YUE_MUSIC: ${{ inputs.yue_music }}
           YUE_CMD: ${{ secrets.YUE_CMD }}
@@ -116,7 +135,7 @@ jobs:
         run: |
           python master/render.py --topic "${{ inputs.topic }}" \
             --lang "${{ inputs.language }}" --quality "${{ inputs.quality }}" \
-            --style "${{ inputs.style }}" --characters "${{ inputs.characters }}" --letterbox "${{ inputs.letterbox }}" --visual-style "${{ inputs.visual_style }}" --blender-frames blender_frames \
+            --style "${{ inputs.style }}" --characters "${{ inputs.characters }}" --letterbox "${{ inputs.letterbox }}" --visual-style "${{ inputs.visual_style }}" --shot-style "${{ inputs.shot_style }}" --blender-frames blender_frames \
             --out master-skill.mp4 --thumb-prefix master-thumbnail
           ffprobe -hide_banner master-skill.mp4
           ls -lh master-skill.mp4 master-thumbnail-*.jpg
