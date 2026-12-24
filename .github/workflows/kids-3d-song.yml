@@ -1,0 +1,51 @@
+name: Kids 3D song (test render)
+
+# Manual only. Renders an MP4 artifact. NEVER uploads to YouTube.
+on:
+  workflow_dispatch:
+    inputs:
+      song:
+        description: "Song"
+        type: choice
+        options: [old-macdonald, counting, abc-farm]
+        default: old-macdonald
+      language:
+        description: "Language"
+        type: choice
+        options: [en, hi]
+        default: en
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack kids3d package
+        run: unzip -o kids3d-github.zip
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg, fonts, python libs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu fonts-noto-core
+          pip install -q pillow numpy
+
+      - name: Render kids song MP4
+        run: |
+          python3 kids3d/render.py --song "${{ inputs.song }}" --language "${{ inputs.language }}" --out kids-3d-song.mp4
+          ls -lh kids-3d-song.mp4
+
+      - name: Upload MP4 artifact (NOT YouTube)
+        uses: actions/upload-artifact@v4
+        with:
+          name: kids-3d-song-${{ inputs.song }}-${{ inputs.language }}
+          path: kids-3d-song.mp4
+          retention-days: 7
