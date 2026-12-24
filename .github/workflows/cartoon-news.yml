@@ -1,0 +1,46 @@
+name: Cartoon News (test render)
+
+# Manual only. Renders an MP4 artifact. NEVER uploads to YouTube.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: News topic
+        type: choice
+        default: today-top-10
+        options:
+          - today-top-10
+      lang:
+        description: Voiceover language
+        type: choice
+        default: hi
+        options:
+          - hi
+          - en
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip skill package
+        run: unzip -o cartoonnews-github.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install pillow numpy edge-tts
+      - name: Render cartoon news
+        run: >
+          python cartoonnews/render.py
+          --topic "${{ inputs.topic }}"
+          --lang "${{ inputs.lang }}"
+          --out cartoon-news.mp4
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cartoon-news-${{ inputs.topic }}-${{ inputs.lang }}
+          path: cartoon-news.mp4
+          retention-days: 7
