@@ -1,0 +1,96 @@
+name: Master Skill (test render)
+# Manual only. Saari skills ek run me: story + Blender 3D + realistic AI
+# photo + 2D cartoon + VFX + cinematic grade + word captions + voice cast
+# + scene joiner + thumbnail. MP4/JPG artifact (7 days).
+# NEVER uploads to YouTube.
+# Secrets (sab optional, na hon to agla/fallback chalega, log saaf):
+#   Free AI video: AGNES_API_KEY, BIGMODEL_API_KEY, MAGIC_HOUR_API_KEY,
+#   REPLICATE_API_TOKEN, POLLINATIONS_API_KEY (isi kram me try hote hain).
+#   GEMINI_API_KEY (pehle se hai), HF_TOKEN (free).
+#   Sirf FREE routes hain - paid/credit wala kuch nahi joda gaya.
+# Pollinations free hai, key nahi chahiye.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Topic
+        type: choice
+        default: locked-room
+        options: [locked-room, sea-bridge, village-hero, cartoon-news, political-skit]
+      language:
+        description: Language
+        type: choice
+        default: hi
+        options: [hi, en]
+      quality:
+        description: Quality (fast = Blender 540x960, pehle test ke liye)
+        type: choice
+        default: fast
+        options: [fast, full]
+      style:
+        description: Style (auto = 3D+realistic+2D mila hua)
+        type: choice
+        default: auto
+        options: [auto, 3d, 2d, realistic]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install ffmpeg + python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install pillow numpy edge-tts requests
+      - name: Unzip skill package
+        run: unzip -o masterskill-github.zip
+      - name: Blender 3D scene (default ON, fail ho to fallback chalega)
+        if: inputs.style != '2d' && inputs.style != 'realistic'
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y blender xvfb libegl1 libgl1 libgl1-mesa-dri
+          blender --version
+          if [ "${{ inputs.quality }}" = "full" ]; then
+            WIDTH=1080; HEIGHT=1920
+          else
+            WIDTH=540; HEIGHT=960
+          fi
+          mkdir -p blender_frames
+          xvfb-run -a -s "-screen 0 1280x1024x24" blender -b --factory-startup \
+            --python master/blender_scene.py -- \
+            --outdir "$PWD/blender_frames" --width "$WIDTH" --height "$HEIGHT" \
+            --fps 24 --seconds 12 --samples 16
+          echo "Blender frames: $(ls blender_frames/*.png 2>/dev/null | wc -l)"
+      - name: Master render (story+visual+VFX+captions+voice+join+thumbnail)
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          BIGMODEL_API_KEY: ${{ secrets.BIGMODEL_API_KEY }}
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MAGIC_HOUR_API_KEY: ${{ secrets.MAGIC_HOUR_API_KEY }}
+          REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python master/render.py --topic "${{ inputs.topic }}" \
+            --lang "${{ inputs.language }}" --quality "${{ inputs.quality }}" \
+            --style "${{ inputs.style }}" --blender-frames blender_frames \
+            --out master-skill.mp4 --thumb-prefix master-thumbnail
+          ffprobe -hide_banner master-skill.mp4
+          ls -lh master-skill.mp4 master-thumbnail-*.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-skill-${{ inputs.topic }}-${{ inputs.language }}-${{ inputs.style }}
+          path: |
+            master-skill.mp4
+            master-thumbnail-1280x720.jpg
+            master-thumbnail-1080x1920.jpg
+          retention-days: 7
+          if-no-files-found: error
