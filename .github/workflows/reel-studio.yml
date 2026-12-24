@@ -6,8 +6,8 @@ on:
       topic:
         description: Topic
         type: choice
-        default: how-bridges-work
-        options: [how-bridges-work, mystery-fact]
+        default: locked-room
+        options: [locked-room, how-bridges-work, mystery-fact]
       language:
         description: Language
         type: choice
