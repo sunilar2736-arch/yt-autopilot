@@ -1,0 +1,46 @@
+name: How Built 3D (test render)
+
+# Manual only. Renders an MP4 artifact. NEVER uploads to YouTube.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Landmark topic"
+        type: choice
+        options:
+          - statue-of-liberty
+        default: statue-of-liberty
+      lang:
+        description: "Narration / caption language"
+        type: choice
+        options:
+          - en
+          - hi
+        default: en
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install pillow numpy edge-tts
+      - name: Unzip skill package
+        run: unzip -o howbuilt3d-github.zip
+      - name: Render video
+        run: |
+          python howbuilt3d/render.py \
+            --topic "${{ inputs.topic }}" \
+            --lang "${{ inputs.lang }}" \
+            --out "how-built-3d-${{ inputs.topic }}-${{ inputs.lang }}.mp4"
+      - name: Upload MP4 artifact (7 days, no YouTube upload)
+        uses: actions/upload-artifact@v4
+        with:
+          name: how-built-3d-${{ inputs.topic }}-${{ inputs.lang }}
+          path: how-built-3d-${{ inputs.topic }}-${{ inputs.lang }}.mp4
+          retention-days: 7
