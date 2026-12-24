@@ -36,6 +36,21 @@ on:
         type: choice
         default: auto
         options: [auto, 3d, 2d, realistic]
+      visual_style:
+        description: Animation visual style
+        type: choice
+        default: zach-3d-films
+        options: [zach-3d-films, low-poly, kurzgesagt, vox, map-route, breakdown, graph, ps2, sims, roblox, anthropic, dan-koe, stick-figure, minecraft, minimalistic-graphics]
+      qwen_tts:
+        description: Qwen3-TTS English voice (GPU/model chahiye, Hindi nahi; default off)
+        type: choice
+        default: "false"
+        options: ["false", "true"]
+      letterbox:
+        description: Cinematic letterbox bars
+        type: choice
+        default: "false"
+        options: ["false", "true"]
 permissions:
   contents: read
 jobs:
@@ -73,6 +88,8 @@ jobs:
           echo "Blender frames: $(ls blender_frames/*.png 2>/dev/null | wc -l)"
       - name: Master render (story+visual+VFX+captions+voice+join+thumbnail)
         env:
+          QWEN_TTS: ${{ inputs.qwen_tts }}
+          QWEN_TTS_CMD: ${{ secrets.QWEN_TTS_CMD }}
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
           BIGMODEL_API_KEY: ${{ secrets.BIGMODEL_API_KEY }}
           DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
@@ -86,7 +103,7 @@ jobs:
         run: |
           python master/render.py --topic "${{ inputs.topic }}" \
             --lang "${{ inputs.language }}" --quality "${{ inputs.quality }}" \
-            --style "${{ inputs.style }}" --blender-frames blender_frames \
+            --style "${{ inputs.style }}" --characters "${{ inputs.characters }}" --letterbox "${{ inputs.letterbox }}" --visual-style "${{ inputs.visual_style }}" --blender-frames blender_frames \
             --out master-skill.mp4 --thumb-prefix master-thumbnail
           ffprobe -hide_banner master-skill.mp4
           ls -lh master-skill.mp4 master-thumbnail-*.jpg
