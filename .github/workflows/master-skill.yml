@@ -66,10 +66,20 @@ on:
         type: string
         default: ""
       shot_style:
-        description: "Camera shot recipes (auto=beat hisaab, cinematic=slow bade moves, fast=beat cuts)"
+        description: "Camera shot recipes (auto=beat hisaab, cinematic=slow bade moves, fast=beat cuts, hype=high-energy explainer)"
         type: choice
         default: auto
-        options: [auto, cinematic, fast]
+        options: [auto, cinematic, fast, hype]
+      broll_fx:
+        description: "Motion B-roll overlays shabdon ke beat par (arrow/circle/number pop)"
+        type: choice
+        default: "true"
+        options: ["true", "false"]
+      cutout:
+        description: "Object separation - subject kaat kar drawn bg par (CUTOUT_CMD secret ya green-screen chroma-key; default off)"
+        type: choice
+        default: "false"
+        options: ["false", "true"]
       letterbox:
         description: Cinematic letterbox bars
         type: choice
@@ -114,6 +124,9 @@ jobs:
         env:
           QWEN_TTS: ${{ inputs.qwen_tts }}
           VOICEBOX: ${{ inputs.voicebox }}
+          CUTOUT: ${{ inputs.cutout }}
+          CUTOUT_CMD: ${{ secrets.CUTOUT_CMD }}
+          BROLL_FX: ${{ inputs.broll_fx }}
           MANIM: ${{ inputs.manim }}
           MANIM_CMD: ${{ secrets.MANIM_CMD }}
           VOICEBOX_CMD: ${{ secrets.VOICEBOX_CMD }}
@@ -135,7 +148,7 @@ jobs:
         run: |
           python master/render.py --topic "${{ inputs.topic }}" \
             --lang "${{ inputs.language }}" --quality "${{ inputs.quality }}" \
-            --style "${{ inputs.style }}" --characters "${{ inputs.characters }}" --letterbox "${{ inputs.letterbox }}" --visual-style "${{ inputs.visual_style }}" --shot-style "${{ inputs.shot_style }}" --blender-frames blender_frames \
+            --style "${{ inputs.style }}" --characters "${{ inputs.characters }}" --letterbox "${{ inputs.letterbox }}" --visual-style "${{ inputs.visual_style }}" --shot-style "${{ inputs.shot_style }}" --broll-fx "${{ inputs.broll_fx }}" --cutout "${{ inputs.cutout }}" --blender-frames blender_frames \
             --out master-skill.mp4 --thumb-prefix master-thumbnail
           ffprobe -hide_banner master-skill.mp4
           ls -lh master-skill.mp4 master-thumbnail-*.jpg
