@@ -40,12 +40,21 @@ on:
         description: Animation visual style
         type: choice
         default: zach-3d-films
-        options: [zach-3d-films, low-poly, kurzgesagt, vox, map-route, breakdown, graph, ps2, sims, roblox, anthropic, dan-koe, stick-figure, minecraft, minimalistic-graphics]
+        options: [zach-3d-films, low-poly, kurzgesagt, vox, map-route, breakdown, graph, ps2, sims, roblox, anthropic, dan-koe, stick-figure, minecraft, minimalistic-graphics, stickman, whiteboard, stock]
       qwen_tts:
         description: Qwen3-TTS English voice (GPU/model chahiye, Hindi nahi; default off)
         type: choice
         default: "false"
         options: ["false", "true"]
+      yue_music:
+        description: "YuE gaana/music (3B model, GPU+weights chahiye, CPU slow/fail; default off)"
+        type: choice
+        default: "false"
+        options: ["false", "true"]
+      reference_notes:
+        description: "Reference video notes (camera/style/colors, free text; khali = koi nahi)"
+        type: string
+        default: ""
       letterbox:
         description: Cinematic letterbox bars
         type: choice
@@ -69,7 +78,7 @@ jobs:
       - name: Unzip skill package
         run: unzip -o masterskill-github.zip
       - name: Blender 3D scene (default ON, fail ho to fallback chalega)
-        if: inputs.style != '2d' && inputs.style != 'realistic'
+        if: inputs.style != '2d' && inputs.style != 'realistic' && inputs.visual_style != 'stickman' && inputs.visual_style != 'whiteboard' && inputs.visual_style != 'stock'
         continue-on-error: true
         run: |
           sudo apt-get install -y blender xvfb libegl1 libgl1 libgl1-mesa-dri
@@ -89,6 +98,10 @@ jobs:
       - name: Master render (story+visual+VFX+captions+voice+join+thumbnail)
         env:
           QWEN_TTS: ${{ inputs.qwen_tts }}
+          REFERENCE_NOTES: ${{ inputs.reference_notes }}
+          YUE_MUSIC: ${{ inputs.yue_music }}
+          YUE_CMD: ${{ secrets.YUE_CMD }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           QWEN_TTS_CMD: ${{ secrets.QWEN_TTS_CMD }}
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
           BIGMODEL_API_KEY: ${{ secrets.BIGMODEL_API_KEY }}
@@ -114,5 +127,7 @@ jobs:
             master-skill.mp4
             master-thumbnail-1280x720.jpg
             master-thumbnail-1080x1920.jpg
+            reference-guidance.json
+            stock-sources.json
           retention-days: 7
           if-no-files-found: error
