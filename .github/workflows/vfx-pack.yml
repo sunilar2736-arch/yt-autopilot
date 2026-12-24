@@ -1,0 +1,19 @@
+name: VFX Pack (test render)
+# Manual only. Renders an MP4 artifact. NEVER uploads to YouTube.
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install pillow numpy
+      - run: unzip -o vfxpack-github.zip
+      - run: python vfxpack/render.py --out vfx-pack.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vfx-pack-demo
+          path: vfx-pack.mp4
+          retention-days: 7

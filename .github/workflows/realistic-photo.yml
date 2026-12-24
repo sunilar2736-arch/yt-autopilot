@@ -1,0 +1,34 @@
+name: Realistic Photo (test render)
+# Manual only. Renders an MP4 artifact. NEVER uploads to YouTube.
+# Gemini key comes from repo secret GEMINI_API_KEY (env only, never in code).
+# If the key/quota fails, render.py falls back to a drawn scene and logs it.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Topic
+        type: choice
+        default: locked-room
+        options: [locked-room, sea-bridge]
+      language:
+        description: Language
+        type: choice
+        default: hi
+        options: [hi, en]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install pillow numpy edge-tts google-genai requests
+      - run: unzip -o realphoto-github.zip
+      - run: python realphoto/render.py --topic "${{ inputs.topic }}" --lang "${{ inputs.language }}" --out realistic-photo.mp4
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: realistic-photo-${{ inputs.topic }}-${{ inputs.language }}
+          path: realistic-photo.mp4
+          retention-days: 7

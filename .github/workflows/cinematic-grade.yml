@@ -1,0 +1,29 @@
+name: Cinematic Grade (test render)
+# Manual only. Renders a BEFORE/AFTER demo MP4 artifact. NEVER uploads to YouTube.
+on:
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: Colour preset
+        type: choice
+        default: mystery-dark
+        options: [mystery-dark, engineering-clean, warm]
+      letterbox:
+        description: Cinematic black bars (letterbox)
+        type: boolean
+        default: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install pillow numpy
+      - run: unzip -o cinegrade-github.zip
+      - run: python cinegrade/demo.py --preset "${{ inputs.preset }}" --letterbox "${{ inputs.letterbox }}" --out cinematic-grade.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-grade-${{ inputs.preset }}
+          path: cinematic-grade.mp4
+          retention-days: 7

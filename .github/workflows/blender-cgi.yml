@@ -1,0 +1,69 @@
+name: Blender CGI (test render)
+# Manual only. Real Blender 3D (Eevee) locked-room mystery scene.
+# Renders an MP4 artifact (7 days). NEVER uploads to YouTube.
+# Needs blendercgi-github.zip in the repo root (same pattern as reel-studio).
+#
+# Blender install choice: apt-get instead of the official tarball.
+# apt pulls in the OpenGL/Mesa libraries Eevee needs headless, with no
+# ~350 MB download and no version-URL to keep updating. Trade-off: apt's
+# Blender is older (Ubuntu 24.04 ships 4.0.x, engine name BLENDER_EEVEE);
+# scene.py tries BLENDER_EEVEE_NEXT first and falls back, so both work.
+# GitHub runners have no GPU: Eevee runs on Mesa llvmpipe (software GL)
+# under Xvfb, so a full 1080x1920 run can take a long time. Use the
+# fast-540x960 quality for a first look.
+on:
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: Quality (fast = pehle test ke liye)
+        type: choice
+        default: full-1080x1920
+        options: [full-1080x1920, fast-540x960]
+      samples:
+        description: Eevee TAA samples (kam = tez, zyada = saaf)
+        type: choice
+        default: "16"
+        options: ["8", "16", "32"]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender + ffmpeg + Xvfb (headless OpenGL for Eevee)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg xvfb libegl1 libgl1 libgl1-mesa-dri
+          blender --version
+      - name: Unzip skill package
+        run: unzip -o blendercgi-github.zip
+      - name: Render 3D frames with Blender (12s, 24fps = 288 frames)
+        run: |
+          if [ "${{ inputs.quality }}" = "fast-540x960" ]; then
+            WIDTH=540; HEIGHT=960
+          else
+            WIDTH=1080; HEIGHT=1920
+          fi
+          mkdir -p frames
+          xvfb-run -a -s "-screen 0 1280x1024x24" blender -b --factory-startup \
+            --python blendercgi/scene.py -- \
+            --outdir "$PWD/frames" --width "$WIDTH" --height "$HEIGHT" \
+            --fps 24 --seconds 12 --samples "${{ inputs.samples }}"
+          echo "Frames rendered: $(ls frames/*.png | wc -l)"
+          test "$(ls frames/*.png | wc -l)" -ge 280
+      - name: Generate suspense music + mux MP4
+        run: |
+          python3 blendercgi/make_music.py --out music.wav --seconds 12
+          ffmpeg -y -framerate 24 -i frames/frame_%04d.png -i music.wav \
+            -c:v libx264 -pix_fmt yuv420p -r 24 -crf 18 -preset medium \
+            -c:a aac -b:a 160k -shortest -movflags +faststart blender-cgi.mp4
+          ffprobe -hide_banner blender-cgi.mp4
+          ls -lh blender-cgi.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-cgi-locked-room-${{ inputs.quality }}
+          path: blender-cgi.mp4
+          retention-days: 7
+          if-no-files-found: error

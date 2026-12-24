@@ -1,0 +1,25 @@
+name: Scene Joiner (test render)
+# Manual only. Demo clips banakar join karta hai, MP4 artifact deta hai.
+# NEVER uploads to YouTube.
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Movie title (Hindi chalega)
+        type: string
+        default: "गाँव का बहादुर लड़का"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install pillow numpy
+      - run: unzip -o scenejoiner-github.zip
+      - run: python scenejoiner/demo.py --title "${{ inputs.title }}" --out scene-joiner-demo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scene-joiner-demo
+          path: scene-joiner-demo.mp4
+          retention-days: 7

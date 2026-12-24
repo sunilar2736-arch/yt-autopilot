@@ -1,0 +1,40 @@
+name: Story Script (test render)
+# Manual only. Writes script.json + script.txt artifact. NEVER uploads to YouTube.
+# Gemini key comes from repo secret GEMINI_API_KEY (env only, never in code).
+# If the key/quota/JSON fails, generate.py writes a built-in fallback story
+# and logs FALLBACK clearly.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Story topic
+        type: string
+        default: "गाँव का बहादुर लड़का"
+      language:
+        description: Language
+        type: choice
+        default: hi
+        options: [hi, en]
+      scenes:
+        description: Number of scenes
+        type: string
+        default: "6"
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install requests google-genai
+      - run: unzip -o storyscript-github.zip
+      - run: python storyscript/generate.py --topic "${{ inputs.topic }}" --lang "${{ inputs.language }}" --scenes "${{ inputs.scenes }}"
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: story-script-${{ inputs.language }}
+          path: |
+            script.json
+            script.txt
+          retention-days: 7

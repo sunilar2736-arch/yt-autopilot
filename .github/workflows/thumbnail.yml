@@ -1,0 +1,38 @@
+name: Thumbnail Maker (test render)
+# Manual only. Renders JPG artifacts. NEVER uploads to YouTube.
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: Scene
+        type: choice
+        default: mystery-door
+        options: [mystery-door, bridge, tunnel]
+      text_hi:
+        description: Hindi text
+        type: string
+        default: "बंद कमरा!"
+      text_en:
+        description: English text
+        type: string
+        default: "LOCKED ROOM!"
+      language:
+        description: Language
+        type: choice
+        default: hi
+        options: [hi, en]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install pillow
+      - run: unzip -o thumb-github.zip
+      - run: python thumb/make.py --scene "${{ inputs.scene }}" --text-hi "${{ inputs.text_hi }}" --text-en "${{ inputs.text_en }}" --lang "${{ inputs.language }}" --out-prefix thumbnail
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thumbnail-${{ inputs.scene }}-${{ inputs.language }}
+          path: thumbnail-*.jpg
+          retention-days: 7
