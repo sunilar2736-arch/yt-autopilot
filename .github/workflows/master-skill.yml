@@ -40,7 +40,7 @@ on:
         description: Animation visual style
         type: choice
         default: zach-3d-films
-        options: [zach-3d-films, low-poly, kurzgesagt, vox, map-route, breakdown, graph, ps2, sims, roblox, anthropic, dan-koe, stick-figure, minecraft, minimalistic-graphics, stickman, whiteboard, stock, diagram, motion]
+        options: [zach-3d-films, low-poly, kurzgesagt, vox, map-route, breakdown, graph, ps2, sims, roblox, anthropic, dan-koe, stick-figure, minecraft, minimalistic-graphics, stickman, whiteboard, stock, diagram, motion, pixel]
       qwen_tts:
         description: Qwen3-TTS English voice (GPU/model chahiye, Hindi nahi; default off)
         type: choice
@@ -75,6 +75,11 @@ on:
         type: choice
         default: "true"
         options: ["true", "false"]
+      pixel_fx:
+        description: "Pixel effect overlay twist scene par (doosre styles me; pixel style me hamesha on; default off)"
+        type: choice
+        default: "false"
+        options: ["false", "true"]
       cutout:
         description: "Object separation - subject kaat kar drawn bg par (CUTOUT_CMD secret ya green-screen chroma-key; default off)"
         type: choice
@@ -103,7 +108,7 @@ jobs:
       - name: Unzip skill package
         run: unzip -o masterskill-github.zip
       - name: Blender 3D scene (default ON, fail ho to fallback chalega)
-        if: inputs.style != '2d' && inputs.style != 'realistic' && inputs.visual_style != 'stickman' && inputs.visual_style != 'whiteboard' && inputs.visual_style != 'stock' && inputs.visual_style != 'diagram' && inputs.visual_style != 'motion'
+        if: inputs.style != '2d' && inputs.style != 'realistic' && inputs.visual_style != 'stickman' && inputs.visual_style != 'whiteboard' && inputs.visual_style != 'stock' && inputs.visual_style != 'diagram' && inputs.visual_style != 'motion' && inputs.visual_style != 'pixel'
         continue-on-error: true
         run: |
           sudo apt-get install -y blender xvfb libegl1 libgl1 libgl1-mesa-dri
@@ -127,6 +132,7 @@ jobs:
           CUTOUT: ${{ inputs.cutout }}
           CUTOUT_CMD: ${{ secrets.CUTOUT_CMD }}
           BROLL_FX: ${{ inputs.broll_fx }}
+          PIXEL_FX: ${{ inputs.pixel_fx }}
           MANIM: ${{ inputs.manim }}
           MANIM_CMD: ${{ secrets.MANIM_CMD }}
           VOICEBOX_CMD: ${{ secrets.VOICEBOX_CMD }}
@@ -148,7 +154,7 @@ jobs:
         run: |
           python master/render.py --topic "${{ inputs.topic }}" \
             --lang "${{ inputs.language }}" --quality "${{ inputs.quality }}" \
-            --style "${{ inputs.style }}" --characters "${{ inputs.characters }}" --letterbox "${{ inputs.letterbox }}" --visual-style "${{ inputs.visual_style }}" --shot-style "${{ inputs.shot_style }}" --broll-fx "${{ inputs.broll_fx }}" --cutout "${{ inputs.cutout }}" --blender-frames blender_frames \
+            --style "${{ inputs.style }}" --characters "${{ inputs.characters }}" --letterbox "${{ inputs.letterbox }}" --visual-style "${{ inputs.visual_style }}" --shot-style "${{ inputs.shot_style }}" --broll-fx "${{ inputs.broll_fx }}" --pixel-fx "${{ inputs.pixel_fx }}" --cutout "${{ inputs.cutout }}" --blender-frames blender_frames \
             --out master-skill.mp4 --thumb-prefix master-thumbnail
           ffprobe -hide_banner master-skill.mp4
           ls -lh master-skill.mp4 master-thumbnail-*.jpg
