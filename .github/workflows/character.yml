@@ -12,6 +12,17 @@ jobs:
       - run: pip install pillow
       - run: unzip -o character-github.zip
       - run: python character/draw.py --out .
+      - name: 3D sheets (saare 64 presets - insaan/janwar/panchhi/sea/robot/gaadi/space, Blender)
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender xvfb libegl1 libgl1 libgl1-mesa-dri
+          mkdir -p sheet3d
+          xvfb-run -a -s "-screen 0 1280x1024x24" blender -b --factory-startup \
+            --python character/character3d.py -- --sheet --outdir "$PWD/sheet3d" \
+            --presets all --width 360 --height 640 --samples 8
+          python character/sheet3d_compose.py sheet3d character-sheet-3d.png
+          ls sheet3d/
       - uses: actions/upload-artifact@v4
         with:
           name: character-sheet
@@ -22,4 +33,6 @@ jobs:
             dost.png
             characters/*.png
             character.json
+            character-sheet-3d.png
+            sheet3d/*.png
           retention-days: 7

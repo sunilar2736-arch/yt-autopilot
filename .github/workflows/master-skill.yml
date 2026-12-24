@@ -27,6 +27,10 @@ on:
         type: choice
         default: fast
         options: [fast, full]
+      characters:
+        description: "3D cast comma list - 64 presets: hero,villain,dost,buddha,aurat,police,doctor,kisan,raja,bachcha, kutta,billi,ghoda,haathi,sher,bandar,gaay,khargosh,magarmachh, tota,ullu,kabootar,mor,murgi, machli,machliyaan,shark,whale,dolphin,octopus,kachhua,kekda,jellyfish,penguin,seal, robot,alien,bhoot,rakshas,dragon, car,bus,train,jahaz,naav,cycle,motorbike, ped,ghar,pahad, prithvi,mangal,shani,brihaspati,shukra,chand,suraj,upgrah,rocket,astronaut,solar-system,aakash-ganga,taara,dhumketu - khali = topic auto"
+        type: string
+        default: ""
       style:
         description: Style (auto = 3D+realistic+2D mila hua)
         type: choice
@@ -64,7 +68,8 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x1024x24" blender -b --factory-startup \
             --python master/blender_scene.py -- \
             --outdir "$PWD/blender_frames" --width "$WIDTH" --height "$HEIGHT" \
-            --fps 24 --seconds 12 --samples 16
+            --fps 24 --seconds 12 --samples 16 \
+            --topic "${{ inputs.topic }}" --characters "${{ inputs.characters }}"
           echo "Blender frames: $(ls blender_frames/*.png 2>/dev/null | wc -l)"
       - name: Master render (story+visual+VFX+captions+voice+join+thumbnail)
         env:
