@@ -1,0 +1,30 @@
+name: Reel Studio (test render)
+# Manual only. Renders an MP4 artifact. NEVER uploads to YouTube.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Topic
+        type: choice
+        default: how-bridges-work
+        options: [how-bridges-work, mystery-fact]
+      language:
+        description: Language
+        type: choice
+        default: hi
+        options: [hi, en]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install pillow edge-tts
+      - run: unzip -o reelstudio-github.zip
+      - run: python reelstudio/render.py --topic "${{ inputs.topic }}" --lang "${{ inputs.language }}" --out reel-studio.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-studio-${{ inputs.topic }}-${{ inputs.language }}
+          path: reel-studio.mp4
+          retention-days: 7
