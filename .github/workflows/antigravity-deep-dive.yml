@@ -2,13 +2,21 @@ name: Antigravity Deep Dive (artifact only, no YouTube upload)
 
 on:
   workflow_dispatch:
+    inputs:
+      topic:
+        description: "Channel topic (The Mystery Files 3D)"
+        required: true
+        default: "locked-room-mystery"
+        type: choice
+        options:
+          - locked-room-mystery
 
 permissions:
   contents: read
 
 jobs:
   deep-dive:
-    name: Render Antigravity Deep Dive test
+    name: Render Antigravity Deep Dive locked room mystery
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -23,12 +31,72 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Setup Antigravity (voice and whisper models)
         run: bash ai-antigravity-video-skill/scripts/setup.sh
-      - name: Render Deep Dive test video
+      - name: Render Deep Dive locked room mystery
         run: |
           set -euo pipefail
           SKILL="$GITHUB_WORKSPACE/ai-antigravity-video-skill"
-          bash "$SKILL/scripts/new_video.sh" deep-dive mystery-breath-test --dir "$GITHUB_WORKSPACE/antigravity-out"
-          cd "$GITHUB_WORKSPACE/antigravity-out/mystery-breath-test"
+          bash "$SKILL/scripts/new_video.sh" deep-dive locked-room-mystery --dir "$GITHUB_WORKSPACE/antigravity-out"
+          cd "$GITHUB_WORKSPACE/antigravity-out/locked-room-mystery"
+          cat > script.json <<'JSON'
+          {
+            "title": "The Locked Room With No Way Out",
+            "voice": "am_michael",
+            "speed": 1.0,
+            "lead": 0.35,
+            "outro": 1.0,
+            "gap": 0.26,
+            "music": "tension",
+            "sources": ["Original fictional mystery written for The Mystery Files 3D; no real case or copyrighted text used."],
+            "lines": [
+              { "text": "A man locked himself inside a room with no windows.", "caps": "A man *locked himself | inside a *room | with *no windows" },
+              { "text": "Then he slid the only key under the door.", "caps": "Then he *slid | the *only key | under the *door" },
+              { "text": "Outside, three friends watched that key all night.", "caps": "Outside, *three friends | watched that *key | *all night" },
+              { "text": "Nobody touched it. Nobody even came close.", "caps": "*Nobody touched it | nobody came *close" },
+              { "text": "At sunrise, they unlocked the door and stepped inside.", "caps": "At *sunrise | they *unlocked the door | and stepped *inside" },
+              { "text": "The room was empty, but his warm cup still steamed.", "caps": "The room was *empty | but his *warm cup | still *steamed" },
+              { "text": "Wet footprints crossed the floor, then stopped mid-room.", "caps": "*Wet footprints | crossed the *floor | then *stopped mid-room" },
+              { "text": "No broken lock. No hidden door. No way out.", "caps": "No *broken lock | no *hidden door | no *way out" },
+              { "text": "Then someone saw fresh scratches inside the keyhole.", "caps": "Then someone saw | *fresh scratches | inside the *keyhole" },
+              { "text": "As if another key had turned from within.", "caps": "As if *another key | had turned | from *within" },
+              { "text": "So who escaped... and who was still inside?", "caps": "So who *escaped | and who was | still *inside?", "gap": 0.2 }
+            ]
+          }
+          JSON
+          cat > src/shots.js <<'JS'
+          // THE LOCKED ROOM WITH NO WAY OUT - original Deep Dive 3D mystery for The Mystery Files 3D.
+          import * as THREE from 'three';
+          import { clamp, seg, eio, eob } from './core/lib.js';
+          import { L } from './core/timing.js';
+          import { camera } from './core/engine.js';
+          import { Human } from './core/human.js';
+          import * as SETS from './core/sets.js';
+          import { pill, warning, blackout } from './core/look2d.js';
+          const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+          const lerpV=(a,b,k)=>a.clone().lerp(b,k);
+          export function buildShots(E){
+           const S=[],CUES=[],add=o=>(S.push(o),o),cue=(t,type,o={})=>CUES.push({t:+t.toFixed(3),type,...o});
+           const cut=i=>i===0?0:L(i)-0.08;
+           const cam=camera(30);
+           const LOOK={aperture:0.003,maxblur:0.01,bloom:0.25,vignette:0.35};
+           const K=SETS.kitchen(E),hero=new Human({});hero.group.position.set(0.1,0,-0.6);K.scene.add(hero.group);
+           const FACE=V3(0.1,1.68,-0.6);
+           const reset=()=>{hero.pose({});hero.group.position.set(0.1,0,-0.6);hero.group.rotation.y=0;};
+           const render=(focus,extra={})=>E.render(K.scene,cam,{...LOOK,focus,...extra});
+           const shot=(i,id,note,pose,from,to,look,labelText,color='#FFD43B',extra={})=>{const st=cut(i);add({id,at:st,note,draw(lt,d,t,blit){reset();hero.pose(pose(lt,d));cam.position.copy(lerpV(from,to,eio(clamp(lt/d))));cam.lookAt(look);render(cam.position.distanceTo(look),extra);blit();if(labelText)pill(labelText,540,330,eob(seg(lt,0.15,0.4)),color);}});cue(st,'whoosh');};
+           shot(0,'S01','man in room',lt=>({head:[0,Math.sin(lt*2)*8,0],lid:-0.35,look:[8,0]}),V3(0.7,1.7,0.8),V3(0.35,1.68,0.25),FACE,'NO WINDOWS');
+           shot(1,'S02','key under door',()=>({spine:[18,0,0],head:[10,0,0],shR:[55,0,10],lid:-0.2}),V3(-0.8,1.5,1.2),V3(-0.45,1.35,0.7),V3(0.1,1.15,-0.6),'ONLY KEY');
+           shot(2,'S03','all night watch',lt=>({head:[2,-10+Math.sin(lt)*5,0],lid:0.15}),V3(1.4,1.55,1.4),V3(0.9,1.5,1.0),V3(0.1,1.3,-0.6),'ALL NIGHT','#C9D6DD',{exposure:0.75});
+           shot(3,'S04','nobody close',()=>({lid:-0.1}),V3(0,1.65,1.5),V3(0.05,1.63,1.0),FACE,'NOBODY','#FF8A8A',{exposure:0.8});
+           shot(4,'S05','sunrise',()=>({head:[-6,12,0],lid:-0.3,shL:[20,0,25],shR:[20,0,25]}),V3(-1.1,1.6,1.5),V3(-0.6,1.55,0.9),V3(0.1,1.35,-0.6),'SUNRISE','#FFD43B',{exposure:1.15});
+           shot(5,'S06','empty room',()=>({head:[8,35,0],spine:[0,25,0],lid:0.4}),V3(0.9,1.7,1.6),V3(0.55,1.6,1.05),V3(0.1,1.25,-0.6),'EMPTY','#FF5A5A');
+           shot(6,'S07','footprints stop',()=>({spine:[22,0,0],head:[18,0,0],lid:-0.2}),V3(0.8,1.25,1.2),V3(0.45,1.05,0.65),V3(0.1,0.65,-0.6),'FOOTPRINTS STOP','#7CF29A');
+           shot(7,'S08','no way out',lt=>({head:[0,Math.sin(lt*6)*10,0],lid:-0.4,shL:[35,0,35],shR:[35,0,35]}),V3(-0.7,1.7,1.1),V3(-0.35,1.66,0.55),FACE,'NO WAY OUT','#FF5A5A');
+           shot(8,'S09','fresh scratches',()=>({spine:[12,-18,0],head:[8,-20,0],lid:-0.35,look:[-8,4]}),V3(0.55,1.55,0.75),V3(0.35,1.5,0.35),V3(0.1,1.42,-0.6),'FRESH SCRATCHES');
+           shot(9,'S10','another key',()=>({head:[-4,18,0],lid:-0.4,shR:[65,0,15]}),V3(-0.55,1.62,0.9),V3(-0.3,1.6,0.45),FACE,'ANOTHER KEY?','#C9D6DD',{exposure:0.85});
+           {const st=cut(10);add({id:'S11',at:st,note:'final stare',draw(lt,d,t,blit){reset();hero.pose({head:[-2,0,0],lid:-0.35});cam.position.copy(lerpV(V3(0,1.66,0.95),V3(0.05,1.67,0.45),eio(clamp(lt/d))));cam.lookAt(FACE);render(cam.position.distanceTo(FACE),{exposure:0.9});blit();warning(540,1150,eob(seg(lt,0.2,0.5))*0.95);blackout(seg(lt,d*0.72,d));}});cue(st,'whoosh');cue(st+0.25,'slam',{gain:0.7});}
+           return {shots:S,cues:CUES};
+          }
+          JS
           "$SKILL/scripts/py" "$SKILL/scripts/voice.py" .
           "$SKILL/scripts/py" "$SKILL/scripts/words.py" .
           node tools/capture.mjs check | tee review/check.txt
@@ -36,17 +104,17 @@ jobs:
           node tools/capture.mjs cues
           "$SKILL/scripts/py" tools/mix.py .
           node tools/capture.mjs sheet review/all.jpg 0.5 10
-          node tools/capture.mjs video renders/mystery-breath-test.mp4
-          test -s renders/mystery-breath-test.mp4
-          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 renders/mystery-breath-test.mp4
-          echo DONE_MYSTERY_BREATH_TEST
+          node tools/capture.mjs video renders/locked-room-mystery.mp4
+          test -s renders/locked-room-mystery.mp4
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 renders/locked-room-mystery.mp4
+          echo DONE_LOCKED_ROOM_MYSTERY
       - name: Upload artifact only
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: antigravity-deep-dive-${{ github.run_id }}
           path: |
-            antigravity-out/mystery-breath-test/renders/mystery-breath-test.mp4
-            antigravity-out/mystery-breath-test/review/all.jpg
-            antigravity-out/mystery-breath-test/review/check.txt
+            antigravity-out/locked-room-mystery/renders/locked-room-mystery.mp4
+            antigravity-out/locked-room-mystery/review/all.jpg
+            antigravity-out/locked-room-mystery/review/check.txt
           if-no-files-found: warn
