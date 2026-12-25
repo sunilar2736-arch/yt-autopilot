@@ -16,7 +16,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import assets_remote, cartoon, motion, visuals
+from . import assets_remote, cartoon, master_visuals, motion, visuals
 from .config import ROOT, hex_to_rgb
 from .storyboard import _key_phrase, storyboard
 from .tts import (_ensure_words, _eleven_available, concat_audio, ffprobe_duration, provider_for, spoken_text, synthesize,
@@ -257,7 +257,20 @@ def _beat_clip(cfg: dict, beat: dict, idx: int, w: int, h: int, fps: int, workdi
         return {"type": "callout", "text": (text or beat["text"])[:90]}
 
     try:
-        if vtype == "cartoon" or cfg["video"].get("visual_style") == "cartoon":
+        if cfg["video"].get("visual_style") == "master":
+            # Master Skill visuals (big characters, futuristic VFX, diagram /
+            # kinetic beats, word B-roll). Any failure falls back to cartoon
+            # below so one bad beat never kills the video.
+            try:
+                fd, n = master_visuals.master_scene(
+                    cfg, beat, heading, w, h, fdir, variant=idx, dur=dur)
+                _clip_from_frames(fd, n, dur, w, h, fps, None, out,
+                                  fade=fade, drift=False)
+                return out
+            except Exception as e:  # noqa: BLE001
+                print(f"[warn] master visuals beat {idx} failed: "
+                      f"{str(e)[-300:]} — using cartoon")
+        if vtype == "cartoon" or cfg["video"].get("visual_style") in ("cartoon", "master"):
             spec = vis if vtype == "cartoon" else cartoon.spec_for_beat(beat, heading)
             fd, n = cartoon.cartoon_scene(cfg, spec, w, h, fdir, variant=idx, dur=dur)
             _clip_from_frames(fd, n, dur, w, h, fps, None, out, fade=fade, drift=False)
@@ -357,7 +370,10 @@ def build_ass(cfg: dict, sections: list[dict], offsets: list[float], w: int, h: 
     """Word-highlight ('karaoke') captions: words turn accent-coloured as they are spoken."""
     st = cfg["style"]
     size = int(h * (0.052 if not portrait else 0.038))
-    margin_v = int(h * (0.07 if not portrait else 0.30))
+    # master visuals reserve a dark caption band at the bottom of portrait
+    # frames, so captions sit in that clear zone instead of over characters
+    margin_v = int(h * (0.07 if not portrait else
+                        0.045 if cfg["video"].get("visual_style") == "master" else 0.30))
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {w}
