@@ -1,0 +1,52 @@
+name: Antigravity Deep Dive (artifact only, no YouTube upload)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deep-dive:
+    name: Render Antigravity Deep Dive test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Setup Antigravity (voice and whisper models)
+        run: bash ai-antigravity-video-skill/scripts/setup.sh
+      - name: Render Deep Dive test video
+        run: |
+          set -euo pipefail
+          SKILL="$GITHUB_WORKSPACE/ai-antigravity-video-skill"
+          bash "$SKILL/scripts/new_video.sh" deep-dive mystery-breath-test --dir "$GITHUB_WORKSPACE/antigravity-out"
+          cd "$GITHUB_WORKSPACE/antigravity-out/mystery-breath-test"
+          "$SKILL/scripts/py" "$SKILL/scripts/voice.py" .
+          "$SKILL/scripts/py" "$SKILL/scripts/words.py" .
+          node tools/capture.mjs check | tee review/check.txt
+          grep -q "CHECK OK" review/check.txt
+          node tools/capture.mjs cues
+          "$SKILL/scripts/py" tools/mix.py .
+          node tools/capture.mjs sheet review/all.jpg 0.5 10
+          node tools/capture.mjs video renders/mystery-breath-test.mp4
+          test -s renders/mystery-breath-test.mp4
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 renders/mystery-breath-test.mp4
+          echo DONE_MYSTERY_BREATH_TEST
+      - name: Upload artifact only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-deep-dive-${{ github.run_id }}
+          path: |
+            antigravity-out/mystery-breath-test/renders/mystery-breath-test.mp4
+            antigravity-out/mystery-breath-test/review/all.jpg
+            antigravity-out/mystery-breath-test/review/check.txt
+          if-no-files-found: warn
