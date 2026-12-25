@@ -1,0 +1,57 @@
+name: Upload to YouTube
+
+# Deliberately NOT automatic. daily.yml produces the video and stops - you
+# download the "final" artifact from that run, watch it, and only then run
+# this workflow by hand (Actions tab -> Upload to YouTube -> Run workflow)
+# to actually publish it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run ID of the daily.yml run to publish (from its Actions URL: .../actions/runs/<this number>)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+  YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+
+jobs:
+  upload:
+    name: Upload reviewed video to YouTube
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Install host FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Download the reviewed package
+        uses: actions/download-artifact@v4
+        with:
+          name: final
+          path: .
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify package before upload
+        run: |
+          set -euo pipefail
+          test -s output/final.mp4; test -s output/thumbnail.jpg; test -s output/final.mp4.sha256
+          sha256sum -c output/final.mp4.sha256
+          ffmpeg -v error -i output/final.mp4 -f null -
+
+      - name: Upload video
+        run: |
+          set -euo pipefail
+          STORY_JSON="$(find content/stories -maxdepth 1 -name '*.json' | head -n1)"
+          test -n "$STORY_JSON"
+          python scripts/upload/upload_youtube.py --video output/final.mp4 --story "$STORY_JSON" --thumbnail output/thumbnail.jpg

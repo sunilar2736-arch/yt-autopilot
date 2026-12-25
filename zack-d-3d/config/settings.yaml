@@ -1,0 +1,32 @@
+channel:
+  name: "Zack d. Films"
+  category_id: 24
+
+youtube:
+  privacy_status: "private"
+  made_for_kids: false
+
+video:
+  fps: 24
+  resolution: [1080, 1920]
+  max_duration_seconds: 90
+  scene_padding_seconds: 1.5
+  music_file: ""
+  music_volume: 0.12
+
+tts:
+  voice: "en-US-ChristopherNeural"
+  rate: "+0%"
+
+render:
+  # Blender 5.0 (the current CI container) exposes EEVEE as BLENDER_EEVEE.
+  engine: "BLENDER_EEVEE"
+  samples: 32
+  device: "CPU"
+  ffmpeg_crf: "HIGH"
+  max_animation_seconds: 90
+
+credits:
+  text2motion: >
+    Animations generated with Text2Motion (text2motion.cc) and used under
+    the CC BY 4.0 license, as required by its free tier.
