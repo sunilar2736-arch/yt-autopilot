@@ -1,0 +1,80 @@
+name: Claude Animated Shorts (test render)
+
+on:
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: "Frames to render (2025 = full 67.5s bridge short)"
+        default: "900"
+      scale:
+        description: "Render scale (0.5 = 540x960 fast test)"
+        default: "0.5"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scaffold Remotion project from skill template (skill folder unchanged)
+        run: |
+          mkdir -p app/src/videos app/public
+          cp -r claude-animated-shorts/templates/bridge app/src/videos/bridge
+          cat > app/package.json <<'JSON'
+          {"name":"claude-animated-shorts-render","private":true,"type":"module",
+           "dependencies":{
+             "remotion":"latest","@remotion/cli":"latest","@remotion/three":"latest",
+             "react":"18.3.1","react-dom":"18.3.1","three":"0.169.0",
+             "@react-three/fiber":"8.17.10","@react-three/postprocessing":"2.16.3",
+             "postprocessing":"6.36.4"}}
+          JSON
+          cat > app/tsconfig.json <<'JSON'
+          {"compilerOptions":{"target":"ES2022","module":"ESNext","jsx":"react-jsx","moduleResolution":"bundler","allowImportingTsExtensions":true,"noEmit":true,"esModuleInterop":true,"skipLibCheck":true,"forceConsistentCasingInFileNames":true},"include":["src"]}
+          JSON
+          cat > app/src/index.ts <<'TS'
+          import React from "react";
+          import { Composition, registerRoot } from "remotion";
+          import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
+          const Root: React.FC = () => React.createElement(Composition, {
+            id: "BridgeShort", component: BridgeShort,
+            durationInFrames: BRIDGE_FRAMES, fps: 30, width: 1080, height: 1920,
+          });
+          registerRoot(Root);
+          TS
+          cd app && npm install --no-audit --no-fund --loglevel=error
+
+      - name: Voice with edge-tts
+        run: |
+          pip install -q edge-tts
+          edge-tts --voice en-US-AndrewMultilingualNeural \
+            --text "Seventy-four soldiers knocked down an iron bridge just by walking across it. In 1831, the Broughton bridge in England was brand new and proud. The soldiers marched in perfect step, left, right, left, right. Every step pushed the bridge a little further, like pushing a swing at just the right moment. Then, with a crack, the deck gave way. Luckily, nobody died. Unluckily, the bridge did. That is resonance, and it is why soldiers break step on bridges to this day." \
+            --write-media voice.mp3 || echo "edge-tts failed, silent render"
+
+      - name: Render
+        run: |
+          cd app
+          npx remotion render src/index.ts BridgeShort ../silent.mp4 \
+            --codec h264 --crf 20 --scale "${{ inputs.scale }}" \
+            --frames="0-${{ inputs.frames }}" --concurrency=2 --gl=angle
+
+      - name: Mux voice
+        run: |
+          if [ -f voice.mp3 ]; then
+            ffmpeg -y -v error -i silent.mp4 -i voice.mp3 -map 0:v:0 -map 1:a:0 \
+              -c:v copy -c:a aac -shortest claude-animated-short.mp4
+          else
+            cp silent.mp4 claude-animated-short.mp4
+          fi
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 claude-animated-short.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-animated-short
+          path: claude-animated-short.mp4
