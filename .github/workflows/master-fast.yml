@@ -1,0 +1,58 @@
+name: Master Skill FAST (GitHub render)
+# BebasRender pattern: Python+Pillow+ffmpeg only, NO Blender install.
+# Fast styles only (pixel/stickman/whiteboard/diagram/motion) so render
+# finishes in minutes on GitHub Actions. Artifact only, NEVER YouTube.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Topic
+        type: choice
+        default: village-hero
+        options: [locked-room, sea-bridge, village-hero, cartoon-news, political-skit]
+      language:
+        description: Language
+        type: choice
+        default: hi
+        options: [hi, en]
+      visual_style:
+        description: Fast style (Blender skip hoga)
+        type: choice
+        default: pixel
+        options: [pixel, stickman, whiteboard, diagram, motion]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install ffmpeg + python deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install pillow numpy edge-tts requests
+      - name: Unzip Master package
+        run: unzip -o masterskill-github.zip
+      - name: Master FAST render
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python master/render.py --topic "${{ inputs.topic }}" \
+            --lang "${{ inputs.language }}" --quality fast \
+            --style 2d --visual-style "${{ inputs.visual_style }}" \
+            --shot-style fast --broll-fx true --pixel-fx false --cutout false \
+            --out master-fast.mp4 --thumb-prefix master-fast-thumbnail
+          ffprobe -hide_banner master-fast.mp4
+          ls -lh master-fast.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-fast-${{ inputs.topic }}-${{ inputs.language }}-${{ inputs.visual_style }}
+          path: |
+            master-fast.mp4
+            master-fast-thumbnail-1280x720.jpg
+            master-fast-thumbnail-1080x1920.jpg
+          retention-days: 7
+          if-no-files-found: error
