@@ -18,7 +18,7 @@ jobs:
   deep-dive:
     name: Render Antigravity Deep Dive locked room mystery
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
