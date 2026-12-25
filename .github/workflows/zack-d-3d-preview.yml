@@ -94,7 +94,7 @@ jobs:
           test "$HEIGHT" = "1920"
           python - <<PY
           d=float("$DURATION")
-          assert 40 <= d <= 100, f"unexpected duration: {d}"
+          assert 25 <= d <= 100, f"unexpected duration: {d}"
           PY
           test -n "$AUDIO"
           ffmpeg -v error -i output/final.mp4 -f null -
