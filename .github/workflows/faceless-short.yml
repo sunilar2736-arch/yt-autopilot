@@ -11,7 +11,7 @@ on:
         options: [blob-park, kawaii-skit, marker-sketch]
         default: blob-park
       topic:
-        description: "Story idea (optional, Gemini writes an original story)"
+        description: "Story idea - try: skyscraper-foundation, suspension-bridge-cables, airport-runway, metro-tunnel"
         type: string
         default: ""
 

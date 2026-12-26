@@ -9,7 +9,7 @@ on:
         description: Topic
         type: choice
         default: village-hero
-        options: [locked-room, sea-bridge, village-hero, cartoon-news, political-skit]
+        options: [locked-room, sea-bridge, village-hero, cartoon-news, political-skit, skyscraper-foundation, suspension-bridge-cables, airport-runway, metro-tunnel]
       language:
         description: Language
         type: choice

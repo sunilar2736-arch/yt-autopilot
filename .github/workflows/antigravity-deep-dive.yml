@@ -10,6 +10,10 @@ on:
         type: choice
         options:
           - locked-room-mystery
+          - skyscraper-foundation
+          - suspension-bridge-cables
+          - airport-runway
+          - metro-tunnel
 
 permissions:
   contents: read

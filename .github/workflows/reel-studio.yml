@@ -7,7 +7,7 @@ on:
         description: Topic
         type: choice
         default: locked-room
-        options: [locked-room, how-bridges-work, mystery-fact]
+        options: [locked-room, how-bridges-work, mystery-fact, skyscraper-foundation, suspension-bridge-cables, airport-runway, metro-tunnel]
       language:
         description: Language
         type: choice

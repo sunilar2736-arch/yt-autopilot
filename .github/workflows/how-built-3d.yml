@@ -13,6 +13,8 @@ on:
           - suspension-bridge-cables
           - airport-runway
           - metro-tunnel
+          - hydroelectric-dam
+          - statue-of-unity
         default: statue-of-liberty
       lang:
         description: "Narration / caption language"

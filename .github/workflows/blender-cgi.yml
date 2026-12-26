@@ -14,6 +14,11 @@ name: Blender CGI (test render)
 on:
   workflow_dispatch:
     inputs:
+      how_topic:
+        description: "How Built topic test"
+        type: choice
+        default: skyscraper-foundation
+        options: [skyscraper-foundation, suspension-bridge-cables, airport-runway, metro-tunnel]
       quality:
         description: Quality (fast = pehle test ke liye)
         type: choice

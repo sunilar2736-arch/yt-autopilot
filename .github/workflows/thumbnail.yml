@@ -3,6 +3,11 @@ name: Thumbnail Maker (test render)
 on:
   workflow_dispatch:
     inputs:
+      how_topic:
+        description: "How Built topic test"
+        type: choice
+        default: skyscraper-foundation
+        options: [skyscraper-foundation, suspension-bridge-cables, airport-runway, metro-tunnel]
       scene:
         description: Scene
         type: choice

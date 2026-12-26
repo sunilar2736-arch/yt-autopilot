@@ -3,6 +3,12 @@ name: Zack D 3D Preview (no YouTube upload)
 on:
   workflow_dispatch:
 
+    inputs:
+      how_topic:
+        description: "How Built topic test"
+        type: choice
+        default: skyscraper-foundation
+        options: [skyscraper-foundation, suspension-bridge-cables, airport-runway, metro-tunnel]
 permissions:
   contents: read
 

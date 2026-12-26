@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       topic:
-        description: "Force a topic (optional)"
+        description: "Force a topic - skyscraper-foundation, suspension-bridge-cables, airport-runway, metro-tunnel"
         required: false
       voice:
         description: "Voice provider for this run (auto = config order)"

@@ -10,6 +10,10 @@ on:
         default: today-top-10
         options:
           - today-top-10
+          - skyscraper-foundation
+          - suspension-bridge-cables
+          - airport-runway
+          - metro-tunnel
       lang:
         description: Voiceover language
         type: choice

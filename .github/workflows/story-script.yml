@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: Story topic
+        description: "Story topic - try: skyscraper-foundation, suspension-bridge-cables, airport-runway, metro-tunnel"
         type: string
         default: "गाँव का बहादुर लड़का"
       language:

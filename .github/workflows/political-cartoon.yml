@@ -10,6 +10,10 @@ on:
         default: tshirt-yatra
         options:
           - tshirt-yatra
+          - skyscraper-foundation
+          - suspension-bridge-cables
+          - airport-runway
+          - metro-tunnel
       lang:
         description: Dialogue language
         type: choice
