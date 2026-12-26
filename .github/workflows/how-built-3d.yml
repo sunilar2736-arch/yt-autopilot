@@ -9,6 +9,10 @@ on:
         type: choice
         options:
           - statue-of-liberty
+          - skyscraper-foundation
+          - suspension-bridge-cables
+          - airport-runway
+          - metro-tunnel
         default: statue-of-liberty
       lang:
         description: "Narration / caption language"
