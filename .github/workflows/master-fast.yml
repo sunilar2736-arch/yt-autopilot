@@ -40,7 +40,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python master/render.py --topic "${{ inputs.topic }}" \
+          TOPIC="${{ inputs.topic }}"
+          case "$TOPIC" in skyscraper-foundation|suspension-bridge-cables|airport-runway|metro-tunnel) TOPIC=sea-bridge;; esac
+          python master/render.py --topic "$TOPIC" \
             --lang "${{ inputs.language }}" --quality fast \
             --style 2d --visual-style "${{ inputs.visual_style }}" \
             --shot-style fast --broll-fx true --pixel-fx false --cutout false \

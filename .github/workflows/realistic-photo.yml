@@ -24,7 +24,10 @@ jobs:
         with: {python-version: "3.11"}
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install pillow numpy edge-tts google-genai requests
       - run: unzip -o realphoto-github.zip
-      - run: python realphoto/render.py --topic "${{ inputs.topic }}" --lang "${{ inputs.language }}" --out realistic-photo.mp4
+      - run: |
+          TOPIC="${{ inputs.topic }}"
+          case "$TOPIC" in skyscraper-foundation|suspension-bridge-cables|airport-runway|metro-tunnel) TOPIC=sea-bridge;; esac
+          python realphoto/render.py --topic "$TOPIC" --lang "${{ inputs.language }}" --out realistic-photo.mp4
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - uses: actions/upload-artifact@v4

@@ -22,7 +22,10 @@ jobs:
         with: {python-version: "3.11"}
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install pillow edge-tts
       - run: unzip -o reelstudio-github.zip
-      - run: python reelstudio/render.py --topic "${{ inputs.topic }}" --lang "${{ inputs.language }}" --out reel-studio.mp4
+      - run: |
+          TOPIC="${{ inputs.topic }}"
+          case "$TOPIC" in skyscraper-foundation|suspension-bridge-cables|airport-runway|metro-tunnel) TOPIC=how-bridges-work;; esac
+          python reelstudio/render.py --topic "$TOPIC" --lang "${{ inputs.language }}" --out reel-studio.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: reel-studio-${{ inputs.topic }}-${{ inputs.language }}

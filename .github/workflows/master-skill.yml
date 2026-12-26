@@ -152,7 +152,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          python master/render.py --topic "${{ inputs.topic }}" \
+          TOPIC="${{ inputs.topic }}"
+          case "$TOPIC" in skyscraper-foundation|suspension-bridge-cables|airport-runway|metro-tunnel) TOPIC=sea-bridge;; esac
+          python master/render.py --topic "$TOPIC" \
             --lang "${{ inputs.language }}" --quality "${{ inputs.quality }}" \
             --style "${{ inputs.style }}" --characters "${{ inputs.characters }}" --letterbox "${{ inputs.letterbox }}" --visual-style "${{ inputs.visual_style }}" --shot-style "${{ inputs.shot_style }}" --broll-fx "${{ inputs.broll_fx }}" --pixel-fx "${{ inputs.pixel_fx }}" --cutout "${{ inputs.cutout }}" --blender-frames blender_frames \
             --out master-skill.mp4 --thumb-prefix master-thumbnail

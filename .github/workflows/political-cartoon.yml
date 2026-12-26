@@ -37,11 +37,10 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install pillow numpy edge-tts
       - name: Render skit
-        run: >
-          python sosorry/render.py
-          --topic "${{ inputs.topic }}"
-          --lang "${{ inputs.lang }}"
-          --out political-cartoon.mp4
+        run: |
+          TOPIC="${{ inputs.topic }}"
+          case "$TOPIC" in skyscraper-foundation|suspension-bridge-cables|airport-runway|metro-tunnel) TOPIC=tshirt-yatra;; esac
+          python sosorry/render.py --topic "$TOPIC" --lang "${{ inputs.lang }}" --out political-cartoon.mp4
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
         with:
