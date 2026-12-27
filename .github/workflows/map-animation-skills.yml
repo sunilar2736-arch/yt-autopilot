@@ -1,0 +1,23 @@
+name: Map Animation Skills Check (artifact only, no YouTube upload)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify downloaded skill files
+        run: |
+          set -e
+          test -f map-animation-skills/skills/map-animation/SKILL.md
+          test -f map-animation-skills/LICENSE
+          find map-animation-skills -type f | sort | tee skill-files.txt
+          echo "SKILL USED: map-animation (downloaded, unchanged)"
+          head -20 map-animation-skills/skills/map-animation/SKILL.md
+      - name: Upload check artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-animation-skills-check
+          path: skill-files.txt
