@@ -1,0 +1,177 @@
+{
+  "title": "Tokyo to San Francisco",
+  "hook": "HALFWAY?",
+  "center": [
+    -172.22489146046792,
+    48.62486939186043
+  ],
+  "world": true,
+  "country": "Japan",
+  "sources": [
+    "https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_populated_places.zip",
+    "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  ],
+  "calculation": {
+    "places": [
+      [
+        "Tokyo",
+        "东京",
+        "Japan",
+        139.74946,
+        35.68696
+      ],
+      [
+        "San Francisco",
+        "旧金山",
+        "United States of America",
+        -122.41717,
+        37.7692
+      ]
+    ],
+    "angle_radians": 1.2976218801556152,
+    "distance_km": 8267,
+    "rule": "R × acos(dot(unit vectors)), R=6371 km. Normalize vector sum for midpoint. Nearest km."
+  },
+  "scenes": [
+    {
+      "mode": "route",
+      "label": "Which way?",
+      "line": "If you stretched a string from Tokyo to San Francisco, where would the middle of that string land?",
+      "source": [
+        0,
+        1
+      ],
+      "points": [
+        [
+          139.74946,
+          35.68696
+        ],
+        [
+          -122.41717,
+          37.7692
+        ]
+      ]
+    },
+    {
+      "mode": "pin",
+      "label": "Tokyo",
+      "line": "Put one pin in Tokyo. Use the city marker on the map, so we have a precise place to start.",
+      "source": [
+        0,
+        1
+      ],
+      "points": [
+        [
+          139.74946,
+          35.68696
+        ]
+      ]
+    },
+    {
+      "mode": "pin",
+      "label": "San Francisco",
+      "line": "Now put the other pin in San Francisco. Pull the string tight against the surface of the globe.",
+      "source": [
+        0,
+        1
+      ],
+      "points": [
+        [
+          -122.41717,
+          37.7692
+        ]
+      ]
+    },
+    {
+      "mode": "route",
+      "label": "74.3°",
+      "line": "Picture the two pins from the center of the Earth. They make an angle of about 74.3 degrees.",
+      "source": [
+        0,
+        1
+      ],
+      "points": [
+        [
+          139.74946,
+          35.68696
+        ],
+        [
+          -122.41717,
+          37.7692
+        ]
+      ]
+    },
+    {
+      "mode": "route",
+      "label": "≈ 8,267 km",
+      "line": "Turn that angle into an arc along the surface, and the distance comes to roughly 8267 kilometers.",
+      "source": [
+        0,
+        1
+      ],
+      "points": [
+        [
+          139.74946,
+          35.68696
+        ],
+        [
+          -122.41717,
+          37.7692
+        ]
+      ]
+    },
+    {
+      "mode": "pin",
+      "label": "48.6° NORTH",
+      "line": "And here is the halfway point. It sits about 48.6 degrees north of the equator.",
+      "source": [
+        0,
+        1
+      ],
+      "points": [
+        [
+          -172.22489146046792,
+          48.62486939186043
+        ]
+      ]
+    },
+    {
+      "mode": "route",
+      "label": "Great circle",
+      "line": "This is a great circle route. It gives you the shortest surface path on a sphere. An actual flight can take a different path.",
+      "source": [
+        0,
+        1
+      ],
+      "points": [
+        [
+          139.74946,
+          35.68696
+        ],
+        [
+          -122.41717,
+          37.7692
+        ]
+      ]
+    },
+    {
+      "mode": "route",
+      "label": "Tokyo to San Francisco",
+      "line": "Now imagine cutting that globe open and flattening it into a map. The very same path can look like a detour.",
+      "source": [
+        0,
+        1
+      ],
+      "points": [
+        [
+          139.74946,
+          35.68696
+        ],
+        [
+          -122.41717,
+          37.7692
+        ]
+      ]
+    }
+  ]
+}

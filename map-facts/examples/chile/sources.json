@@ -1,0 +1,98 @@
+{
+  "country": "Chile",
+  "title": "Chile",
+  "hook": "TALL OR WIDE?",
+  "center": [
+    -71.3585,
+    -35.694500000000005
+  ],
+  "sources": [
+    "https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_countries.zip",
+    "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  ],
+  "calculation": {
+    "bbox": [
+      -75.708,
+      -53.883,
+      -67.00900000000001,
+      -17.506
+    ],
+    "north_south_km": 4045,
+    "east_west_km": 786,
+    "rule": "Largest ring by planar area × cos(mean latitude); 6371 km sphere. One degree = πR/180. Longitude scaled at middle latitude. Generalized outlines, not sovereign spans."
+  },
+  "scenes": [
+    {
+      "mode": "target",
+      "label": "Chile",
+      "line": "How well do you know the shape of Chile? Here is a test you can do with just a map.",
+      "source": [
+        0,
+        1
+      ]
+    },
+    {
+      "mode": "outline",
+      "label": "Which way?",
+      "line": "Imagine drawing a box around this outline. Which side of the box would be longer?",
+      "source": [
+        0,
+        1
+      ]
+    },
+    {
+      "mode": "outline",
+      "label": "One outline",
+      "line": "For a fair comparison, take the largest continuous patch on this map. Leave the separate pieces out.",
+      "source": [
+        0,
+        1
+      ]
+    },
+    {
+      "mode": "height",
+      "label": "≈ 4,045 km",
+      "line": "First find the top and bottom. The gap between those latitudes is about 4045 kilometers.",
+      "source": [
+        0,
+        1
+      ]
+    },
+    {
+      "mode": "width",
+      "label": "≈ 786 km",
+      "line": "Now take the western and eastern limits. Measure along the parallel halfway up the box. That gives about 786 kilometers.",
+      "source": [
+        0,
+        1
+      ]
+    },
+    {
+      "mode": "target",
+      "label": "North to south",
+      "line": "So the longer side runs north to south. It is roughly 5.1 times the length of the shorter side.",
+      "source": [
+        0,
+        1
+      ]
+    },
+    {
+      "mode": "outline",
+      "label": "5.1×",
+      "line": "Those are spans on a globe. They are not driving distances. Even the corners of the box can land out at sea.",
+      "source": [
+        0,
+        1
+      ]
+    },
+    {
+      "mode": "target",
+      "label": "Chile",
+      "line": "Next time you see Chile on a flat map, try the same test. Does the shape look the way you remember it?",
+      "source": [
+        0,
+        1
+      ]
+    }
+  ]
+}

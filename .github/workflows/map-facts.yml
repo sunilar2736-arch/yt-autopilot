@@ -1,0 +1,49 @@
+# Map Facts — downloaded sole skill (unchanged in map-facts/)
+# Source: https://github.com/flowith-ai/viral-shorts-kit (skills/map-facts)
+# Licence: code MIT (see map-facts/LICENSE); prompts/scripts CC BY 4.0
+# (attribution: Flowith viral-shorts-kit). Artifact only — NO YouTube upload.
+name: Map Facts (downloaded skill, no YouTube upload)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Map topic (country, two cities, or Diomede)"
+        type: string
+        default: "Chile"
+      width:
+        description: "Width: 1080 final HD, 720 fast, 360 proof"
+        type: choice
+        default: "720"
+        options: ["360", "720", "1080"]
+
+permissions:
+  contents: read
+
+jobs:
+  map-facts:
+    name: Make map-facts video (artifact only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: map-facts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Run downloaded map-facts skill
+        env:
+          TOPIC: ${{ inputs.topic }}
+          WIDTH: ${{ inputs.width }}
+        run: python3 make.py "$TOPIC" --out out --width "$WIDTH"
+      - name: Upload artifact (no YouTube upload)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-facts-${{ github.run_id }}
+          path: map-facts/out/**
+          if-no-files-found: warn
